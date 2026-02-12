@@ -35,7 +35,7 @@ public class Product {
 
     private String thumbUrl;
 
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference("product-reviews")
     private List<Review> reviews;
 

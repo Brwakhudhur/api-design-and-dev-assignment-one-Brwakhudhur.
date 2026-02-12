@@ -26,7 +26,7 @@ public class Order {
     @JsonBackReference("customer-orders")
     private Customer customer;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference("order-items")
     private List<OrderItem> orderItems;
 
