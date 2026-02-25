@@ -79,6 +79,8 @@ public class ProductDiscoveryService {
         meta.setSize(size);
         meta.setTotalElements(rows.getTotalElements());
         meta.setTotalPages(rows.getTotalPages());
+        meta.setGeneratedAt(LocalDateTime.now());
+
 
         ProductDiscoverResponseDTO response = new ProductDiscoverResponseDTO();
         response.setMeta(meta);
@@ -95,6 +97,9 @@ public class ProductDiscoveryService {
         dto.setDiscountPrice(r.getDiscountPrice());
         dto.setCategoryId(r.getCategoryId());
         dto.setCategoryName(r.getCategoryName());
+        dto.setThumbUrl(r.getThumbUrl());
+
+
         dto.setAverageRating(r.getAverageRating() == null ? 0 : r.getAverageRating());
         dto.setReviewCount(r.getReviewCount() == null ? 0 : r.getReviewCount());
         dto.setUnitsSoldLast30Days(r.getUnitsSoldLast30Days() == null ? 0 : r.getUnitsSoldLast30Days());

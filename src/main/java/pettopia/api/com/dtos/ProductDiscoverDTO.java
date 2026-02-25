@@ -1,5 +1,7 @@
 package pettopia.api.com.dtos;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.math.BigDecimal;
 
 public class ProductDiscoverDTO {
@@ -27,6 +29,17 @@ public class ProductDiscoverDTO {
     public double getAverageRating() { return averageRating; }
     public long getReviewCount() { return reviewCount; }
     public long getUnitsSoldLast30Days() { return unitsSoldLast30Days; }
+
+    private String thumbUrl;
+
+    public String getThumbUrl() { return thumbUrl; }
+    public void setThumbUrl(String thumbUrl) { this.thumbUrl = thumbUrl; }
+
+
+
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Double trendingScore;
 
     public void setProductId(Integer productId) { this.productId = productId; }
     public void setName(String name) { this.name = name; }

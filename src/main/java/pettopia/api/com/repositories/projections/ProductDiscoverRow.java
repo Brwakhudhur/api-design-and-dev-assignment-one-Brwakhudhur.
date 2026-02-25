@@ -15,4 +15,10 @@ public interface ProductDiscoverRow {
     Double getAverageRating();
     Long getReviewCount();
     Long getUnitsSoldLast30Days();
+    String getThumbUrl();
+    Double getTrendingScore();
+
+
+
+
 }

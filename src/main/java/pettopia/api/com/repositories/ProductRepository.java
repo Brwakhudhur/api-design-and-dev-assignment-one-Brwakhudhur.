@@ -21,6 +21,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
       p.description as description,
       p.price as price,
       p.discountPrice as discountPrice,
+      p.thumbUrl as thumbUrl,
       c.categoryId as categoryId,
       c.name as categoryName,
       coalesce(avg(r.rating), 0.0) as averageRating,
@@ -44,7 +45,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
       and (:categoryId is null or c.categoryId = :categoryId)
       and (:minPrice is null or p.price >= :minPrice)
       and (:maxPrice is null or p.price <= :maxPrice)
-    group by p.productId, p.name, p.description, p.price, p.discountPrice, c.categoryId, c.name
+    group by p.productId, p.name, p.description, p.price, p.discountPrice,p.thumbUrl, c.categoryId, c.name
     having (:minRating is null or coalesce(avg(r.rating), 0.0) >= :minRating)
        and (:minReviewCount is null or count(distinct r.reviewId) >= :minReviewCount)
     order by p.productId asc
