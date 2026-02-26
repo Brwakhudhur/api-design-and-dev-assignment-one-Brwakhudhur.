@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -89,6 +90,20 @@ public class GlobalExceptionHandler {
         ApiErrorDTO err = base(req, 400, "400 - Bad Request",
                 "Missing required parameter: " + ex.getParameterName());
         err.setDetails(List.of("missingParameter=" + ex.getParameterName()));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+    }
+
+    // 400 - validation errors from @Valid on request body
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorDTO> handleValidationErrors(MethodArgumentNotValidException ex, HttpServletRequest req) {
+        List<String> details = ex.getBindingResult().getFieldErrors()
+                .stream()
+                .map(e -> e.getField() + ": " + e.getDefaultMessage())
+                .toList();
+
+        ApiErrorDTO err = base(req, 400, "400 - Bad Request", "Validation failed for request body.");
+        err.setDetails(details);
+
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
     }
 
