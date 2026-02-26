@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pettopia.api.com.dtos.*;
 import pettopia.api.com.entities.*;
+import pettopia.api.com.exceptions.ResourceNotFoundException;
 import pettopia.api.com.repositories.*;
 
 import java.math.BigDecimal;
@@ -202,9 +203,9 @@ public class OrderService {
      */
     @Transactional
     public Order createOrder(CreateOrderRequestDTO request) {
-        // 1. Validate customer exists
+        // 1. Validate customer exists (404 if not found)
         Customer customer = customerRepository.findById(request.getCustomerId())
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found with ID: " + request.getCustomerId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", request.getCustomerId()));
 
         // 1.1 Validate customer status - must be active
         if (customer.getStatus() == null || customer.getStatus() != Customer.Status.active) {
@@ -248,18 +249,25 @@ public class OrderService {
                 throw new IllegalArgumentException("Quantity must be at least 1 for product ID: " + itemReq.getProductId());
             }
 
+            // Find product (404 if not found)
             Product product = productRepository.findById(itemReq.getProductId())
-                    .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + itemReq.getProductId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Product", itemReq.getProductId()));
 
-            // Check if product is sellable (active and not discontinued)
+            // Check if product is sellable - treat inactive/discontinued as not found (404)
             if (!Boolean.TRUE.equals(product.getIsActive())) {
-                throw new IllegalArgumentException("Product is not active: " + product.getName() + " (ID: " + product.getProductId() + ")");
+                throw new ResourceNotFoundException(
+                    String.format("Product is not available (inactive): %s (ID: %s)",
+                        product.getName(), product.getProductId())
+                );
             }
             if (Boolean.TRUE.equals(product.getDiscontinued())) {
-                throw new IllegalArgumentException("Product is discontinued: " + product.getName() + " (ID: " + product.getProductId() + ")");
+                throw new ResourceNotFoundException(
+                    String.format("Product is not available (discontinued): %s (ID: %s)",
+                        product.getName(), product.getProductId())
+                );
             }
 
-            // Check stock availability
+            // Check stock availability (400 Bad Request - not a resource issue)
             if (product.getStockQuantity() == null || product.getStockQuantity() < itemReq.getQuantity()) {
                 int available = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
                 throw new IllegalArgumentException("Insufficient stock for product: " + product.getName() +
