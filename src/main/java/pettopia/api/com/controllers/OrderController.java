@@ -95,25 +95,28 @@ public class OrderController {
      * - Sufficient stock must be available
      * - Discount code (if provided) must be valid and active
      *
-     * @return 201 Created - Order created successfully
+     * @return 201 Created - Full V2 order representation (same structure as GET /api/orders/{orderId})
      * @return 400 Bad Request - Validation error or business rule violation
      */
     @PostMapping(
             produces = "application/json",
             consumes = "application/json"
     )
-    public ResponseEntity<CreateOrderResponseDTO> createOrder(@Valid @RequestBody CreateOrderRequestDTO request) {
+    public ResponseEntity<OrderDetailsV2DTO> createOrder(@Valid @RequestBody CreateOrderRequestDTO request) {
+        // Create the order
         Order order = orderService.createOrder(request);
 
-        CreateOrderResponseDTO response = new CreateOrderResponseDTO();
-        response.setOrderId(order.getOrderId());
-        response.setMessage("Order created successfully");
+        // Retrieve the full order with all related data
+        Order fullOrder = orderService.getOrderById(order.getOrderId());
+
+        // Build V2 representation (same structure as GET endpoint)
+        OrderDetailsV2DTO response = orderService.buildOrderDetailsV2(fullOrder);
+
+        // Add apiVersion
+        response.setApiVersion("v2");
 
         // Add HATEOAS links
-        List<HateoasLink> links = new ArrayList<>();
-        links.add(new HateoasLink("self", "/api/orders/" + order.getOrderId(), "GET"));
-        links.add(new HateoasLink("all-orders", "/api/orders", "GET"));
-        response.setLinks(links);
+        response.setLinks(buildHateoasLinks(order.getOrderId()));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

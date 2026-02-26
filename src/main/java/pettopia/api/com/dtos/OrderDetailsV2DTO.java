@@ -11,6 +11,7 @@ import java.util.List;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class OrderDetailsV2DTO {
+    private String apiVersion;
     private Integer orderId;
     private String orderDate;
     private String status;
@@ -27,6 +28,14 @@ public class OrderDetailsV2DTO {
     private List<HateoasLink> links;
 
     public OrderDetailsV2DTO() {
+    }
+
+    public String getApiVersion() {
+        return apiVersion;
+    }
+
+    public void setApiVersion(String apiVersion) {
+        this.apiVersion = apiVersion;
     }
 
     public Integer getOrderId() {
