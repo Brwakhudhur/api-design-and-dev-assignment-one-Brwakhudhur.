@@ -21,8 +21,9 @@ public class OrderDetailsV2DTO {
     private BigDecimal subtotal;
     private BigDecimal total;
     private String currency;
-    private DiscountInfoDTO discount; // V2: discount as object
-    private Boolean totalsMatch;
+    private Boolean discountApplied;
+    private DiscountInfoDTO discount; // V2: discount as object, only included when discountApplied=true
+    private ConsistencyCheck consistencyCheck;
     private List<HateoasLink> links;
 
     public OrderDetailsV2DTO() {
@@ -108,6 +109,14 @@ public class OrderDetailsV2DTO {
         this.currency = currency;
     }
 
+    public Boolean getDiscountApplied() {
+        return discountApplied;
+    }
+
+    public void setDiscountApplied(Boolean discountApplied) {
+        this.discountApplied = discountApplied;
+    }
+
     public DiscountInfoDTO getDiscount() {
         return discount;
     }
@@ -116,12 +125,12 @@ public class OrderDetailsV2DTO {
         this.discount = discount;
     }
 
-    public Boolean getTotalsMatch() {
-        return totalsMatch;
+    public ConsistencyCheck getConsistencyCheck() {
+        return consistencyCheck;
     }
 
-    public void setTotalsMatch(Boolean totalsMatch) {
-        this.totalsMatch = totalsMatch;
+    public void setConsistencyCheck(ConsistencyCheck consistencyCheck) {
+        this.consistencyCheck = consistencyCheck;
     }
 
     public List<HateoasLink> getLinks() {
@@ -133,26 +142,16 @@ public class OrderDetailsV2DTO {
     }
 
     /**
-     * Nested DTO for V2 discount structure
+     * Nested DTO for V2 discount structure (only when discountApplied=true)
      */
     public static class DiscountInfoDTO {
-        private Boolean applied;
         private String code;
 
         public DiscountInfoDTO() {
         }
 
-        public DiscountInfoDTO(Boolean applied, String code) {
-            this.applied = applied;
+        public DiscountInfoDTO(String code) {
             this.code = code;
-        }
-
-        public Boolean getApplied() {
-            return applied;
-        }
-
-        public void setApplied(Boolean applied) {
-            this.applied = applied;
         }
 
         public String getCode() {
@@ -161,6 +160,38 @@ public class OrderDetailsV2DTO {
 
         public void setCode(String code) {
             this.code = code;
+        }
+    }
+
+    /**
+     * Nested class for consistency check
+     */
+    public static class ConsistencyCheck {
+        private Boolean totalsMatch;
+        private BigDecimal delta;
+
+        public ConsistencyCheck() {
+        }
+
+        public ConsistencyCheck(Boolean totalsMatch, BigDecimal delta) {
+            this.totalsMatch = totalsMatch;
+            this.delta = delta;
+        }
+
+        public Boolean getTotalsMatch() {
+            return totalsMatch;
+        }
+
+        public void setTotalsMatch(Boolean totalsMatch) {
+            this.totalsMatch = totalsMatch;
+        }
+
+        public BigDecimal getDelta() {
+            return delta;
+        }
+
+        public void setDelta(BigDecimal delta) {
+            this.delta = delta;
         }
     }
 }

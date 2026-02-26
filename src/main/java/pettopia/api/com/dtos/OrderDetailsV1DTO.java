@@ -21,8 +21,9 @@ public class OrderDetailsV1DTO {
     private BigDecimal subtotal;
     private BigDecimal total;
     private String currency;
-    private String discount; // V1: discount code as string or null
-    private Boolean totalsMatch;
+    private Boolean discountApplied;
+    private String discount; // V1: discount code as string, only included when discountApplied=true
+    private ConsistencyCheck consistencyCheck;
     private List<HateoasLink> links;
 
     public OrderDetailsV1DTO() {
@@ -108,6 +109,14 @@ public class OrderDetailsV1DTO {
         this.currency = currency;
     }
 
+    public Boolean getDiscountApplied() {
+        return discountApplied;
+    }
+
+    public void setDiscountApplied(Boolean discountApplied) {
+        this.discountApplied = discountApplied;
+    }
+
     public String getDiscount() {
         return discount;
     }
@@ -116,12 +125,12 @@ public class OrderDetailsV1DTO {
         this.discount = discount;
     }
 
-    public Boolean getTotalsMatch() {
-        return totalsMatch;
+    public ConsistencyCheck getConsistencyCheck() {
+        return consistencyCheck;
     }
 
-    public void setTotalsMatch(Boolean totalsMatch) {
-        this.totalsMatch = totalsMatch;
+    public void setConsistencyCheck(ConsistencyCheck consistencyCheck) {
+        this.consistencyCheck = consistencyCheck;
     }
 
     public List<HateoasLink> getLinks() {
@@ -130,6 +139,38 @@ public class OrderDetailsV1DTO {
 
     public void setLinks(List<HateoasLink> links) {
         this.links = links;
+    }
+
+    /**
+     * Nested class for consistency check
+     */
+    public static class ConsistencyCheck {
+        private Boolean totalsMatch;
+        private BigDecimal delta;
+
+        public ConsistencyCheck() {
+        }
+
+        public ConsistencyCheck(Boolean totalsMatch, BigDecimal delta) {
+            this.totalsMatch = totalsMatch;
+            this.delta = delta;
+        }
+
+        public Boolean getTotalsMatch() {
+            return totalsMatch;
+        }
+
+        public void setTotalsMatch(Boolean totalsMatch) {
+            this.totalsMatch = totalsMatch;
+        }
+
+        public BigDecimal getDelta() {
+            return delta;
+        }
+
+        public void setDelta(BigDecimal delta) {
+            this.delta = delta;
+        }
     }
 }
 

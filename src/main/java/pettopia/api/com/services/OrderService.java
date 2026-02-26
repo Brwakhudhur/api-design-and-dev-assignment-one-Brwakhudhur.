@@ -96,13 +96,22 @@ public class OrderService {
         dto.setTotal(order.getTotal());
         dto.setCurrency(currency);
 
-        // Discount (V1: simple string or null)
-        if (order.getDiscountCode() != null) {
+        // Discount Applied - true if order has an associated discount
+        boolean hasDiscount = order.getDiscountCode() != null;
+        dto.setDiscountApplied(hasDiscount);
+
+        // Discount (V1: simple string, only included when discountApplied=true)
+        if (hasDiscount) {
             dto.setDiscount(order.getDiscountCode().getCode());
         }
 
-        // Totals match
-        dto.setTotalsMatch(subtotal.compareTo(order.getTotal()) == 0);
+        // Consistency Check - structured object with totalsMatch and delta
+        BigDecimal delta = subtotal.subtract(order.getTotal()).abs();
+        OrderDetailsV1DTO.ConsistencyCheck consistencyCheck = new OrderDetailsV1DTO.ConsistencyCheck(
+            subtotal.compareTo(order.getTotal()) == 0,
+            delta
+        );
+        dto.setConsistencyCheck(consistencyCheck);
 
         return dto;
     }
@@ -149,19 +158,25 @@ public class OrderService {
         dto.setTotal(order.getTotal());
         dto.setCurrency(currency);
 
-        // Discount (V2: object structure)
-        OrderDetailsV2DTO.DiscountInfoDTO discountInfo = new OrderDetailsV2DTO.DiscountInfoDTO();
-        if (order.getDiscountCode() != null) {
-            discountInfo.setApplied(true);
-            discountInfo.setCode(order.getDiscountCode().getCode());
-        } else {
-            discountInfo.setApplied(false);
-            discountInfo.setCode(null);
-        }
-        dto.setDiscount(discountInfo);
+        // Discount Applied - true if order has an associated discount
+        boolean hasDiscount = order.getDiscountCode() != null;
+        dto.setDiscountApplied(hasDiscount);
 
-        // Totals match
-        dto.setTotalsMatch(subtotal.compareTo(order.getTotal()) == 0);
+        // Discount (V2: object structure, only included when discountApplied=true)
+        if (hasDiscount) {
+            OrderDetailsV2DTO.DiscountInfoDTO discountInfo = new OrderDetailsV2DTO.DiscountInfoDTO(
+                order.getDiscountCode().getCode()
+            );
+            dto.setDiscount(discountInfo);
+        }
+
+        // Consistency Check - structured object with totalsMatch and delta
+        BigDecimal delta = subtotal.subtract(order.getTotal()).abs();
+        OrderDetailsV2DTO.ConsistencyCheck consistencyCheck = new OrderDetailsV2DTO.ConsistencyCheck(
+            subtotal.compareTo(order.getTotal()) == 0,
+            delta
+        );
+        dto.setConsistencyCheck(consistencyCheck);
 
         return dto;
     }
