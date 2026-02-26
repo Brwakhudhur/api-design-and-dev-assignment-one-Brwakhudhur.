@@ -8,6 +8,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import pettopia.api.com.dtos.*;
 import pettopia.api.com.entities.Order;
+import pettopia.api.com.exceptions.ResourceNotFoundException;
 import pettopia.api.com.services.OrderService;
 
 import java.util.ArrayList;
@@ -47,7 +48,7 @@ public class OrderController {
         Order order = orderService.getOrderById(orderId);
 
         if (order == null) {
-            return ResponseEntity.notFound().build();
+            throw new ResourceNotFoundException("Order", orderId);
         }
 
         OrderDetailsV1DTO dto = orderService.buildOrderDetailsV1(order);
@@ -71,7 +72,7 @@ public class OrderController {
         Order order = orderService.getOrderById(orderId);
 
         if (order == null) {
-            return ResponseEntity.notFound().build();
+            throw new ResourceNotFoundException("Order", orderId);
         }
 
         OrderDetailsV2DTO dto = orderService.buildOrderDetailsV2(order);
