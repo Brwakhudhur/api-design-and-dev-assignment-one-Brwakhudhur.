@@ -1,0 +1,260 @@
+{
+  "info": {
+    "name": "Smart Sort (Trending) - Product Discovery",
+    "_postman_id": "smart-sort-collection",
+    "description": "Collection for testing Smart Sort (Trending) feature with JSON Schema validation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Test 1: Basic Smart Sort (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/products/discover?sortBy=trending&page=0&size=10",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "discover"],
+          "query": [
+            {"key": "sortBy", "value": "trending"},
+            {"key": "page", "value": "0"},
+            {"key": "size", "value": "10"}
+          ]
+        },
+        "description": "Basic GET request with smart sort (trending)"
+      }
+    },
+    {
+      "name": "Test 2: Smart Sort with Filters (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/products/discover?q=dog&sortBy=trending&categoryId=1&minPrice=10&maxPrice=100&minRating=3.5&minReviewCount=5&page=0&size=10",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "discover"],
+          "query": [
+            {"key": "q", "value": "dog"},
+            {"key": "sortBy", "value": "trending"},
+            {"key": "categoryId", "value": "1"},
+            {"key": "minPrice", "value": "10"},
+            {"key": "maxPrice", "value": "100"},
+            {"key": "minRating", "value": "3.5"},
+            {"key": "minReviewCount", "value": "5"},
+            {"key": "page", "value": "0"},
+            {"key": "size", "value": "10"}
+          ]
+        },
+        "description": "Smart sort with multiple filters applied"
+      }
+    },
+    {
+      "name": "Test 3: JSON Schema Validation (POST V2)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"q\": \"dog\",\n  \"categoryId\": 1,\n  \"minPrice\": 10.0,\n  \"maxPrice\": 100.0,\n  \"minRating\": 3.5,\n  \"minReviewCount\": 5,\n  \"sort\": \"trending\",\n  \"page\": 0,\n  \"size\": 20\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/products/v2/discover",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "v2", "discover"]
+        },
+        "description": "POST request with JSON body and schema validation"
+      }
+    },
+    {
+      "name": "Test 4: Invalid Sort Parameter (Schema Error)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"q\": \"dog\",\n  \"sort\": \"invalidSort\",\n  \"page\": 0,\n  \"size\": 20\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/products/v2/discover",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "v2", "discover"]
+        },
+        "description": "Should return 400 with schema validation error"
+      }
+    },
+    {
+      "name": "Test 5: Validate Sort - Valid",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sort\": \"trending\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/products/v2/validate-sort",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "v2", "validate-sort"]
+        },
+        "description": "Validate that 'trending' is a valid sort parameter"
+      }
+    },
+    {
+      "name": "Test 6: Validate Sort - Invalid",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sort\": \"invalid\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/products/v2/validate-sort",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "v2", "validate-sort"]
+        },
+        "description": "Should return error for invalid sort parameter"
+      }
+    },
+    {
+      "name": "Test 7: Edge Case - Negative Price",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minPrice\": -10.0,\n  \"sort\": \"trending\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/products/v2/discover",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "v2", "discover"]
+        },
+        "description": "Should return 400 - price cannot be negative"
+      }
+    },
+    {
+      "name": "Test 8: Edge Case - Rating Out of Range",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minRating\": 6.5,\n  \"sort\": \"trending\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/products/v2/discover",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "v2", "discover"]
+        },
+        "description": "Should return 400 - rating must be <= 5.0"
+      }
+    },
+    {
+      "name": "Test 9: Edge Case - Size Too Large",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"size\": 500,\n  \"sort\": \"trending\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/products/v2/discover",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "v2", "discover"]
+        },
+        "description": "Should return 400 - size must be <= 100"
+      }
+    },
+    {
+      "name": "Test 10: All Sort Options Comparison",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/products/discover?sortBy={{sortType}}&page=0&size=5",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "products", "discover"],
+          "query": [
+            {"key": "sortBy", "value": "{{sortType}}", "description": "Change to: default, priceAsc, priceDesc, rating, trending"},
+            {"key": "page", "value": "0"},
+            {"key": "size", "value": "5"}
+          ]
+        },
+        "description": "Compare different sort types. Use Postman variable {{sortType}} or manually change sortBy value"
+      }
+    }
+  ]
+}
+

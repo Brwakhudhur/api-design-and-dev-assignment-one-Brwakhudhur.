@@ -1,0 +1,250 @@
+{
+	"info": {
+		"name": "Validate-Sort Endpoint Tests",
+		"description": "Complete test suite for /api/products/v2/validate-sort endpoint with JSON schema validation",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": " Test 1: Invalid minPrice (negative)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"minPrice\": -10.0,\n  \"sort\": \"trending\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 400 Bad Request - minPrice must be >= 0"
+			}
+		},
+		{
+			"name": " Test 2: Invalid minRating (> 5.0)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"minRating\": 6.5,\n  \"sort\": \"trending\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 400 Bad Request - minRating must be <= 5.0"
+			}
+		},
+		{
+			"name": " Test 3: Invalid size (> 100)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"size\": 500,\n  \"sort\": \"trending\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 400 Bad Request - size must be <= 100"
+			}
+		},
+		{
+			"name": " Test 4: Invalid sort value",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"sort\": \"invalidSort\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 400 Bad Request - sort must be one of: default, priceAsc, priceDesc, rating, trending"
+			}
+		},
+		{
+			"name": " Test 5: Multiple violations",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"minPrice\": -10.0,\n  \"minRating\": 6.5,\n  \"size\": 500,\n  \"sort\": \"invalidSort\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 400 Bad Request - Multiple validation errors"
+			}
+		},
+		{
+			"name": "✅ Test 6: Valid request with trending",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"minPrice\": 10.0,\n  \"maxPrice\": 100.0,\n  \"minRating\": 4.0,\n  \"size\": 20,\n  \"sort\": \"trending\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 200 OK - All parameters valid"
+			}
+		},
+		{
+			"name": "✅ Test 7: Valid with default sort",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"minPrice\": 0,\n  \"maxPrice\": 50\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 200 OK - sort defaults to 'default'"
+			}
+		},
+		{
+			"name": "✅ Test 8: Valid priceAsc",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"sort\": \"priceAsc\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 200 OK - Valid sort value"
+			}
+		},
+		{
+			"name": "✅ Test 9: Valid rating sort",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"sort\": \"rating\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 200 OK - Valid sort value"
+			}
+		},
+		{
+			"name": "✅ Test 10: Valid boundary values",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"minPrice\": 0,\n  \"maxPrice\": 9999.99,\n  \"minRating\": 0,\n  \"minReviewCount\": 0,\n  \"page\": 0,\n  \"size\": 100,\n  \"sort\": \"trending\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/products/v2/validate-sort",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "products", "v2", "validate-sort"]
+				},
+				"description": "Expected: 200 OK - All boundary values valid"
+			}
+		}
+	]
+}
+

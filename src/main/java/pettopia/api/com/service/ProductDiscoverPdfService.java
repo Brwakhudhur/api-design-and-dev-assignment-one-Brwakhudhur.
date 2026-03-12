@@ -1,4 +1,4 @@
-package pettopia.api.com.services;
+package pettopia.api.com.service;
 
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.*;

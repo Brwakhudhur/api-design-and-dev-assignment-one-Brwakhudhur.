@@ -1,4 +1,4 @@
-package pettopia.api.com.services;
+package pettopia.api.com.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,6 +10,7 @@ import pettopia.api.com.dtos.ProductDiscoverMetaDTO;
 import pettopia.api.com.dtos.ProductDiscoverResponseDTO;
 import pettopia.api.com.repositories.ProductRepository;
 import pettopia.api.com.repositories.projections.ProductDiscoverRow;
+import pettopia.api.com.utils.SortValidator;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -34,6 +35,11 @@ public class ProductDiscoveryService {
                 .toList();
     }
 
+
+
+
+
+
     public ProductDiscoverResponseDTO discover(
             String q,
             Integer categoryId,
@@ -52,7 +58,7 @@ public class ProductDiscoveryService {
         var pageable = PageRequest.of(page, size);
         var since30 = LocalDateTime.now().minusDays(30);
 
-        String sortNorm = normalize(sort);
+        String sortNorm = SortValidator.normalize(sort);
 
         Page<ProductDiscoverRow> rows =
                 "trending".equals(sortNorm)
@@ -104,12 +110,5 @@ public class ProductDiscoveryService {
         dto.setReviewCount(r.getReviewCount() == null ? 0 : r.getReviewCount());
         dto.setUnitsSoldLast30Days(r.getUnitsSoldLast30Days() == null ? 0 : r.getUnitsSoldLast30Days());
         return dto;
-    }
-
-    private String normalize(String sort) {
-        if (sort == null || sort.isBlank()) return "default";
-        sort = sort.trim().toLowerCase();
-        if (sort.equals("trending")) return "trending";
-        return "default";
     }
 }
