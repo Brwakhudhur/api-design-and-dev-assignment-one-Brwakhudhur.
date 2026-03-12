@@ -7,8 +7,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import pettopia.api.com.dtos.ProductDiscoverRequest;
 import pettopia.api.com.dtos.ProductDiscoverResponseDTO;
-import pettopia.api.com.services.ProductDiscoverPdfService;
-import pettopia.api.com.services.ProductDiscoveryService;
+import pettopia.api.com.service.ProductDiscoverPdfService;
+import pettopia.api.com.service.ProductDiscoveryService;
+import pettopia.api.com.utils.SortValidator;
 
 @RestController
 @RequestMapping("/api/products")
@@ -23,11 +24,14 @@ public class ProductDiscoveryController {
     @Autowired
     private ProductDiscoverPdfService pdfService;
 
-    @GetMapping(value = "/discover",
-            produces = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
+    @GetMapping(value="/discover", produces={MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     public ResponseEntity<ProductDiscoverResponseDTO> discoverJsonOrXml(
-            @Valid @ModelAttribute ProductDiscoverRequest req
+            @Valid @ModelAttribute ProductDiscoverRequest req,
+            @RequestParam(required = false) String sort
     ) {
+        // Normalize sort parameter using SortValidator
+        String sortNorm = SortValidator.normalize(sort);
+
         ProductDiscoverResponseDTO result = discoveryService.discover(
                 req.getQ(),
                 req.getCategoryId(),
@@ -35,18 +39,22 @@ public class ProductDiscoveryController {
                 req.getMaxPrice(),
                 req.getMinRating(),
                 req.getMinReviewCount(),
-                req.getSort(),
+                sortNorm, // Use normalized sort
                 req.getPage(),
                 req.getSize()
         );
-
         return ResponseEntity.ok(result);
     }
+
+
 
     @GetMapping(value = "/discover", produces = APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> discoverPdf(
             @Valid @ModelAttribute ProductDiscoverRequest req
     ) {
+        // Normalize sort parameter using SortValidator
+        String sortNorm = SortValidator.normalize(req.getSort());
+
         ProductDiscoverResponseDTO data = discoveryService.discover(
                 req.getQ(),
                 req.getCategoryId(),
@@ -54,7 +62,7 @@ public class ProductDiscoveryController {
                 req.getMaxPrice(),
                 req.getMinRating(),
                 req.getMinReviewCount(),
-                req.getSort(),
+                sortNorm,
                 req.getPage(),
                 req.getSize()
         );

@@ -3,6 +3,8 @@ package pettopia.api.com.exceptions;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.*;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
@@ -36,6 +38,24 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
                 .contentType(MediaType.APPLICATION_JSON)   // ✅ force body to be readable
+                .body(err);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorDTO> handleAuthenticationException(AuthenticationException ex, HttpServletRequest req) {
+        ApiErrorDTO err = base(req, 401, "Unauthorized",
+                "Authentication failed. Please provide valid credentials (Basic Auth or Bearer token).");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(err);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorDTO> handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest req) {
+        ApiErrorDTO err = base(req, 403, "Forbidden",
+                "Access denied. Your role does not have permission to access this resource. Required roles: ADMIN or MANAGER.");
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(err);
     }
 
@@ -81,6 +101,44 @@ public class GlobalExceptionHandler {
         err.setDetails(details);
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(err);
+    }
+
+    /**
+     * Handler for invalid query parameter values (e.g., invalid risk level).
+     * Triggered when risk parameter contains values other than HIGH, MEDIUM, LOW.
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiErrorDTO> handleIllegalArgument(IllegalArgumentException ex, HttpServletRequest req) {
+        ApiErrorDTO err = base(req, 400, "Bad Request", ex.getMessage());
+        err.setDetails(List.of("Accepted values: HIGH, MEDIUM, LOW (comma-separated)"));
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(err);
+    }
+
+    @ExceptionHandler(CustomerNotFoundException.class)
+    public ResponseEntity<ApiErrorDTO> handleCustomerNotFound(CustomerNotFoundException ex, HttpServletRequest req) {
+        ApiErrorDTO err = base(req, 404, "Not Found", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(err);
+    }
+
+    @ExceptionHandler(VipMembershipNotFoundException.class)
+    public ResponseEntity<ApiErrorDTO> handleVipMembershipNotFound(VipMembershipNotFoundException ex, HttpServletRequest req) {
+        ApiErrorDTO err = base(req, 404, "Not Found", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(err);
+    }
+
+    @ExceptionHandler(VipMembershipConflictException.class)
+    public ResponseEntity<ApiErrorDTO> handleVipMembershipConflict(VipMembershipConflictException ex, HttpServletRequest req) {
+        ApiErrorDTO err = base(req, 409, "Conflict", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(err);
     }
